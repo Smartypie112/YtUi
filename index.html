@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>YouTube Search Suggestions — Pixel-matched</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#090909;
+      --panel:#0b0b0b;
+      --muted:#bfbfbf;
+      --accent:#ffffff;
+      --thumb-w:112px;
+      --thumb-h:64px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+      background:var(--bg);
+      color:var(--accent);
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:18px;
+      overflow-x:hidden;
+    }
+
+    .screen{width:420px;max-width:96vw;background:transparent}
+
+    /* Top bar */
+    .topbar{display:flex;align-items:center;gap:12px;padding:8px 6px}
+    .back-btn{
+      width:44px;height:44px;
+      border-radius:50%;
+      display:grid;place-items:center;
+      background:transparent;border:0;
+      color:var(--muted);font-size:26px;
+      cursor:pointer;
+    }
+
+    .search-pill{
+      flex:1;
+      height:44px;
+      background:#1b1b1c;
+      border-radius:28px;
+      display:flex;
+      align-items:center;
+      padding:6px 14px;
+      gap:12px;
+      max-width:65vw;
+    }
+
+    .search-pill input{
+      flex:1;
+      background:transparent;
+      border:none;
+      outline:none;
+      color:var(--accent);
+      font-size:16px;
+      font-family:inherit;
+    }
+
+    .search-pill input::placeholder{
+      color:#9b9b9b;
+    }
+
+    .mic-btn{
+      min-width:44px;height:44px;
+      border-radius:50%;
+      display:grid;place-items:center;
+      background:#1b1b1c;border:0;
+      color:var(--muted);font-size:20px;
+      cursor:pointer;
+      position:relative;
+      left:-7px;
+    }
+
+    /* Title */
+    h1.title{font-size:26px;margin:22px 8px;color:var(--accent);letter-spacing:0.2px}
+
+    /* Suggestion list */
+    .list{display:flex;flex-direction:column;gap:8px;padding:6px}
+    .row{display:grid;grid-template-columns:56px 1fr 128px 44px;align-items:center;gap:12px;padding:10px 6px}
+    .row:hover{background:rgba(255,255,255,0.01)}
+
+    .left-icon{width:56px;display:flex;align-items:center;justify-content:center}
+    .left-icon svg{width:42px;height:42px;stroke:var(--muted);stroke-width:2;fill:none}
+
+    .label{font-size:18px;color:var(--muted);padding-left:6px}
+
+    .thumb{
+      width:112px;height:64px;
+      border-radius:6px;overflow:hidden;
+      background:#141414;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,0.02);
+    }
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+    .out-arrow{width:44px;display:flex;align-items:center;justify-content:center}
+    .out-arrow svg{width:26px;height:26px;transform:rotate(-45deg);stroke:var(--muted);stroke-width:2;fill:none}
+
+    /* Floating mic like image */
+    .floating-mic{
+      position:fixed;right:22px;bottom:22px;
+      width:52px;height:52px;
+      border-radius:50%;
+      background:#1b1b1c;
+      display:grid;place-items:center;
+      box-shadow:0 10px 30px rgba(0,0,0,0.6);
+    }
+    .floating-mic svg{width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:2}
+
+    .spacer{height:120px}
+
+    @media (max-width:460px){
+      .screen{width:94vw}
+      .row{grid-template-columns:50px 1fr 100px 44px}
+      .thumb{width:100px;height:56px}
+    }
+  .search-pill.expanded {
+  min-width:80vw; /* or whatever width looks good */
+  transition: width 0.3s ease;
+}
+
+.mic-btn.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+  .mic-btn.in {
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+  </style>
+</head>
+<body>
+  <div class="screen" role="application" aria-label="YouTube search suggestions">
+    <div class="topbar" style="position:absolute;top:0;left:0;">
+      <button class="back-btn" aria-label="back">
+        <!-- left chevron with tail -->
+        <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="#dcdcdc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 6 L9 12 L15 18" />
+          <path d="M10 12 L20 12" />
+        </svg>
+      </button>
+
+      <!-- Search pill with real input -->
+      <div class="search-pill" role="search" aria-label="search">
+        <input type="text" placeholder="Search YouTube" aria-label="Search YouTube" />
+      </div>
+
+      <button class="mic-btn" aria-label="voice search">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#dcdcdc" stroke-width="1.4">
+          <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3z"></path>
+          <path d="M19 11v1a7 7 0 0 1-14 0v-1"></path>
+          <path d="M12 17v4"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="spacer"></div>
+  </div>
+
+  <div class="floating-mic" id="jola" title="voice search" >
+    <svg viewBox="0 0 24 24">
+      <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3z"/>
+      <path d="M19 11v1a7 7 0 0 1-14 0v-1"/>
+      <path d="M12 17v4"/>
+    </svg>
+  </div>
+
+  <script>
+    // Fill search pill input when clicking a suggestion
+    document.querySelectorAll('.row').forEach(r => {
+      r.addEventListener('click', () => {
+        const q = r.getAttribute('data-q');
+        const input = document.querySelector('.search-pill input');
+        if (input) input.value = q;
+      });
+    });
+  </script>
+  <script>
+const input = document.querySelector('.search-pill input');
+const micBtn = document.querySelector('.mic-btn');
+const searchPill = document.querySelector('.search-pill');
+let firstCharTyped = false;
+
+input.addEventListener('input', () => {
+  const text = input.value.trim();
+
+  if (!firstCharTyped && text.length > 0) {
+    firstCharTyped = true;
+    searchPill.classList.add('expanded');  // Expand pill
+    micBtn.classList.add('hidden');  
+    document.getElementById('jola').style.display = "none";    // Fade out
+  } else if (text.length === 0) {
+    firstCharTyped = false;
+    searchPill.classList.remove('expanded'); // Shrink pill
+    micBtn.style.display = "grid"; 
+    micBtn.classList.add('in'); 
+    document.getElementById('jola').style.display = "grid"; 
+  }
+});
+
+input.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') { // Detect Enter key
+    event.preventDefault();     // Prevent default form behavior
+    const text = input.value.trim();
+    if (!text) return; // Do nothing if input is empty
+
+    // Get existing data from localStorage
+    let storedData = JSON.parse(localStorage.getItem('chatHistory')) || [];
+
+    // Add new entry with current time
+    storedData.push({
+      text: text,
+      timestamp: new Date().toISOString()
+    });
+
+    // Save back to localStorage
+    localStorage.setItem('chatHistory', JSON.stringify(storedData));
+    console.log('Saved:', storedData);
+
+    // Clear input
+    input.value = '';
+
+    // Navigate to plan.html
+    window.location.href = "plan.html";
+  }
+});
+</script>
+</body>
+</html>
